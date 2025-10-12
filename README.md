@@ -78,9 +78,27 @@ Pin to bun 1.2.x:
 # Install bun 1.3.0
 curl -fsSL https://bun.com/install | bash -s "bun-v1.3.0"
 
-# Run test normally (should pass)
+# Clone/download this reproduction
+cd bun-1.3.0-snapshot-investigation
+
+# Run test normally (should pass, 1 snapshot verified)
 bun test minimal.test.ts
 
-# Run with --rerun-each in GitHub Actions mode (should fail on run #2)
+# Run with --rerun-each in GitHub Actions mode
+# Expected: Both runs use same snapshot
+# Actual: Run #1 passes, run #2 FAILS trying to create new snapshot with ` 2` suffix
 CI=true GITHUB_ACTIONS=true bun test minimal.test.ts --rerun-each=2
 ```
+
+Expected error on run #2:
+```
+error: Snapshot creation is not allowed in CI environments unless --update-snapshots is used
+(fail) Minimal repro > simple snapshot test
+
+ 1 pass
+ 1 fail
+```
+
+## Root Cause
+
+Bun 1.3.0's `--rerun-each` incorrectly appends the rerun iteration number to snapshot keys, causing run #2 to try creating `exports[`test name 2`]` instead of reusing `exports[`test name 1`]`.
