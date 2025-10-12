@@ -1,0 +1,13 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`Test 1 snapshot 1 1`] = `
+{
+  "value": 1,
+}
+`;
+
+exports[`Test 1 snapshot 2 1`] = `
+{
+  "value": 2,
+}
+`;

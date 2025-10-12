@@ -29,3 +29,33 @@ exports[`validateTool Edge cases handles long commands 1`] = `
   "allowed": false,
 }
 `;
+
+exports[`validateTool Command validation allows safe commands 2`] = `
+{
+  "allowed": true,
+}
+`;
+
+exports[`validateTool Command validation blocks unsafe commands 2`] = `
+{
+  "allowed": false,
+}
+`;
+
+exports[`validateTool Command validation handles empty input 2`] = `
+{
+  "allowed": false,
+}
+`;
+
+exports[`validateTool Edge cases handles special characters 2`] = `
+{
+  "allowed": true,
+}
+`;
+
+exports[`validateTool Edge cases handles long commands 2`] = `
+{
+  "allowed": false,
+}
+`;
