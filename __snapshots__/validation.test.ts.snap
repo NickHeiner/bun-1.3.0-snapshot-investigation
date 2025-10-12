@@ -1,0 +1,31 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`validateTool Command validation allows safe commands 1`] = `
+{
+  "allowed": true,
+}
+`;
+
+exports[`validateTool Command validation blocks unsafe commands 1`] = `
+{
+  "allowed": false,
+}
+`;
+
+exports[`validateTool Command validation handles empty input 1`] = `
+{
+  "allowed": false,
+}
+`;
+
+exports[`validateTool Edge cases handles special characters 1`] = `
+{
+  "allowed": true,
+}
+`;
+
+exports[`validateTool Edge cases handles long commands 1`] = `
+{
+  "allowed": false,
+}
+`;
