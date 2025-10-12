@@ -1,0 +1,7 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`Minimal repro simple snapshot test 1`] = `
+{
+  "value": 42,
+}
+`;
