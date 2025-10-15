@@ -4,21 +4,17 @@
 
 When using `--rerun-each` with snapshot tests in bun 1.3.0, the second run creates NEW snapshots with a different key instead of reusing the snapshots from the first run.
 
-## Steps to Reproduce
+## Quick Reproduction
 
-1. Create a simple snapshot test (see `minimal.test.ts`)
-2. Run with bun 1.3.0:
-   ```bash
-   bun test minimal.test.ts
-   ```
-   This creates snapshot with key ending in ` 1`]
+Run the included script to see the issue:
 
-3. Commit the snapshot file
+```bash
+./reproduce-bug.sh
+```
 
-4. Run with `--rerun-each=2` in GitHub Actions environment:
-   ```bash
-   CI=true GITHUB_ACTIONS=true bun test minimal.test.ts --rerun-each=2
-   ```
+This script will:
+1. Install bun 1.2.22 (working version) and verify the test passes
+2. Install bun 1.3.0 (broken version) and demonstrate the failure
 
 ## Expected Behavior
 
@@ -47,48 +43,23 @@ Received: {
 
 ## Impact
 
-This breaks CI pipelines that use `--rerun-each` to detect flaky tests when snapshot tests are present.
+This breaks test suites that use `--rerun-each` to detect flaky tests when snapshot tests are present.
 
-## Workaround
+## Manual Reproduction Steps
 
-Pin to bun 1.2.x:
-```yaml
-- uses: oven-sh/setup-bun@v2
-  with:
-    bun-version: 1.2.22
-```
+1. Create a simple snapshot test (see `minimal.test.ts`)
+2. Run with bun 1.3.0:
+   ```bash
+   bun test minimal.test.ts
+   ```
+   This creates snapshot with key ending in ` 1`
 
-## Environment
+3. Commit the snapshot file
 
-- **Bun version**: 1.3.0 (b0a6feca)
-- **OS**: macOS/Linux (reproduced on both)
-- **Required env vars**: `CI=true` **AND** `GITHUB_ACTIONS=true`
-  - With only `CI=true`, the bug still occurs (snapshot ` 2` is created) but bun doesn't enforce strict mode
-  - With both vars, bun enforces strict CI mode and blocks the erroneous snapshot creation
-
-## Files
-
-- `minimal.test.ts` - Minimal reproduction test
-- `__snapshots__/minimal.test.ts.snap` - Snapshot file (must be committed to git)
-- `package.json` - Bun 1.3.0 project
-
-## How to Verify
-
-```bash
-# Install bun 1.3.0
-curl -fsSL https://bun.com/install | bash -s "bun-v1.3.0"
-
-# Clone/download this reproduction
-cd bun-1.3.0-snapshot-investigation
-
-# Run test normally (should pass, 1 snapshot verified)
-bun test minimal.test.ts
-
-# Run with --rerun-each in GitHub Actions mode
-# Expected: Both runs use same snapshot
-# Actual: Run #1 passes, run #2 FAILS trying to create new snapshot with ` 2` suffix
-CI=true GITHUB_ACTIONS=true bun test minimal.test.ts --rerun-each=2
-```
+4. Run with `--rerun-each=2` with CI environment variables:
+   ```bash
+   CI=true GITHUB_ACTIONS=true bun test minimal.test.ts --rerun-each=2
+   ```
 
 Expected error on run #2:
 ```
@@ -98,6 +69,22 @@ error: Snapshot creation is not allowed in CI environments unless --update-snaps
  1 pass
  1 fail
 ```
+
+## Environment
+
+- **Bun version affected**: 1.3.0 (b0a6feca)
+- **Bun version working**: 1.2.22 and earlier
+- **OS**: macOS/Linux (reproduced on both)
+- **Required env vars to trigger strict CI mode**: `CI=true` **AND** `GITHUB_ACTIONS=true`
+  - With only `CI=true`, the bug still occurs (snapshot ` 2` is created) but bun doesn't enforce strict mode
+  - With both vars, bun enforces strict CI mode and blocks the erroneous snapshot creation
+
+## Files
+
+- `minimal.test.ts` - Minimal reproduction test
+- `__snapshots__/minimal.test.ts.snap` - Snapshot file (must be committed to git)
+- `reproduce-bug.sh` - Automated reproduction script
+- `package.json` - Project configuration
 
 ## Root Cause
 
